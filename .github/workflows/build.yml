@@ -20,7 +20,7 @@ jobs:
 
     strategy:
       matrix:
-        flavor: [Rootless, Root]
+        flavor: [Player]
         
     steps:
       - id: flavor
@@ -98,43 +98,32 @@ jobs:
       - name: Upload build artifact (universal)
         uses: actions/upload-artifact@v4
         with:
-          name: "${{ matrix.flavor }}JamesDSP-universal-preview_apk"
+          name: "JamesDSPPlayer-universal-${{ env.BUILD_TYPE }}_apk"
           path: app/build/outputs/apk/${{ steps.flavor.outputs.lowercase }}Full/${{ env.BUILD_TYPE }}/*universal-${{ env.BUILD_TYPE }}-signed.apk
 
       - name: Upload build artifact (x86)
         uses: actions/upload-artifact@v4
         with:
-          name: "${{ matrix.flavor }}JamesDSP-x86-preview_apk"
+          name: "JamesDSPPlayer-x86-${{ env.BUILD_TYPE }}_apk"
           path: app/build/outputs/apk/${{ steps.flavor.outputs.lowercase }}Full/${{ env.BUILD_TYPE }}/*x86-${{ env.BUILD_TYPE }}-signed.apk
           
       - name: Upload build artifact (x86_64)
         uses: actions/upload-artifact@v4
         with:
-          name: "${{ matrix.flavor }}JamesDSP-x86_64-preview_apk"
+          name: "JamesDSPPlayer-x86_64-${{ env.BUILD_TYPE }}_apk"
           path: app/build/outputs/apk/${{ steps.flavor.outputs.lowercase }}Full/${{ env.BUILD_TYPE }}/*x86_64-${{ env.BUILD_TYPE }}-signed.apk
           
       - name: Upload build artifact (armeabi-v7a)
         uses: actions/upload-artifact@v4
         with:
-          name: "${{ matrix.flavor }}JamesDSP-armeabi-v7a-preview_apk"
+          name: "JamesDSPPlayer-armeabi-v7a-${{ env.BUILD_TYPE }}_apk"
           path: app/build/outputs/apk/${{ steps.flavor.outputs.lowercase }}Full/${{ env.BUILD_TYPE }}/*armeabi-v7a-${{ env.BUILD_TYPE }}-signed.apk
                
       - name: Upload build artifact (arm64-v8a)
         uses: actions/upload-artifact@v4
         with:
-          name: "${{ matrix.flavor }}JamesDSP-arm64-v8a-preview_apk"
+          name: "JamesDSPPlayer-arm64-v8a-${{ env.BUILD_TYPE }}_apk"
           path: app/build/outputs/apk/${{ steps.flavor.outputs.lowercase }}Full/${{ env.BUILD_TYPE }}/*arm64-v8a-${{ env.BUILD_TYPE }}-signed.apk
-       
-      - name: Deploy root flavor APKs to the server
-        if: ${{ steps.flavor.outputs.lowercase == 'root' && startsWith(github.ref, 'refs/tags/') && github.repository == 'timschneeb/RootlessJamesDSP' }}
-        uses: wlixcc/SFTP-Deploy-Action@v1.2.4
-        with:
-            username: 'tim'
-            server: 'srv1.timschneeberger.me'
-            ssh_private_key: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }} 
-            local_path: "app/build/outputs/apk/${{ steps.flavor.outputs.lowercase }}Full/${{ env.BUILD_TYPE }}/*universal-${{ env.BUILD_TYPE }}-signed.apk"
-            remote_path: '/srv/http/nightly.timschneeberger.me/jamesdsp-rootfull'
-            sftpArgs: '-o ConnectTimeout=5'
        
       - name: Changelog
         if: startsWith(github.ref, 'refs/tags/')
@@ -154,11 +143,11 @@ jobs:
           path: ".github/CHANGELOG_POSTFIX.md"
           
       - name: Create Release
-        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'timschneeb/RootlessJamesDSP'
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ env.VERSION_TAG }}
-          name: RootlessJamesDSP ${{ env.VERSION_TAG }}
+          name: JamesDSPPlayer ${{ env.VERSION_TAG }}
           body: "${{ steps.changelog.outputs.changelog }} &#x20; ${{ steps.changelog_post.outputs.contents }}"
           #files: |
           #   app/build/outputs/apk/rootlessFull/${{ env.BUILD_TYPE }}/*-signed.apk
