@@ -1,14 +1,10 @@
 ________
 
-## Available on Google Play & F-Droid
+## Downloads
+Grab the signed APKs for your device from this release page:
 
-[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
-    alt="Get it on Google Play"
-    height="80">](https://play.google.com/store/apps/details?id=me.timschneeberger.rootlessjamesdsp&utm_source=github&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1)[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-    alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/packages/me.timschneeberger.rootlessjamesdsp/)
+- universal — works on all devices
+- arm64-v8a / armeabi-v7a — phones & tablets (arm-v7a and 64-bit only)
+- x86 / x86_64 — emulators & x86 devices
 
-
-Download the application on Google Play:
-
-[https://play.google.com/store/apps/details?id=me.timschneeberger.rootlessjamesdsp](https://play.google.com/store/apps/details?id=me.timschneeberger.rootlessjamesdsp&utm_source=github&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1)
+The app is distributed for personal use and is not on Google Play or F-Droid.
