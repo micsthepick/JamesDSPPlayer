@@ -1,8 +1,49 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!--
+        This standalone player only plays local music files through the Document picker
+        and the in-app EEL2 engine. It never touches system-wide audio, Shizuku or
+        network features, so their permissions are removed from this variant.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.DUMP" tools:node="remove" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.VIBRATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" tools:node="remove" />
+    <queries tools:node="remove" />
     <application android:icon="@mipmap/ic_player_launcher" android:roundIcon="@mipmap/ic_player_launcher"
         tools:replace="android:icon">
         <activity android:name=".activity.MainActivity" tools:node="remove" />
+        <activity android:name=".activity.SettingsActivity" tools:node="remove" />
+        <activity android:name=".activity.BlocklistActivity" tools:node="remove" />
+        <activity android:name=".activity.ParametricEqualizerActivity" tools:node="remove" />
+        <activity android:name=".activity.GraphicEqualizerActivity" tools:node="remove" />
+        <activity android:name=".activity.AeqSelectorActivity" tools:node="remove" />
+        <activity android:name=".activity.AppCompatibilityActivity" tools:node="remove" />
+        <activity android:name=".activity.OnboardingActivity" tools:node="remove" />
+        <activity android:name=".activity.EngineLauncherActivity" tools:node="remove" />
         <activity android:name=".activity.LocalPlayerActivity" android:icon="@mipmap/ic_player_launcher" />
+        <service android:name=".service.RootlessAudioProcessorService" tools:node="remove" />
+        <service android:name=".service.RootAudioProcessorService" tools:node="remove" />
+        <service android:name=".service.NotificationListenerService" tools:node="remove" />
+        <service android:name=".service.QuickTileService" tools:node="remove" />
+        <service android:name=".backup.BackupRestoreService" tools:node="remove" />
+        <receiver android:name=".receiver.SessionReceiver" tools:node="remove" />
+        <receiver android:name=".receiver.BootCompletedReceiver" tools:node="remove" />
+        <receiver android:name=".receiver.PowerStateReceiver" tools:node="remove" />
+        <provider android:name="rikka.shizuku.ShizukuProvider" tools:node="remove" />
+        <provider android:name=".session.dump.DebugDumpFileProvider" tools:node="remove" />
     </application>
 </manifest>

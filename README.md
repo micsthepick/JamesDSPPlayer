@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img alt="Icon" width="75" src="img/icons/web/icon-192.png">
+  <img alt="Icon" width="75" src="img/player-icon.svg">
   <br>
   JamesDSP Player
   <br>

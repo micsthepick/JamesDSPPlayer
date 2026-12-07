@@ -56,8 +56,10 @@ import java.util.Locale
 
 open class MainApplication : Application(), SharedPreferences.OnSharedPreferenceChangeListener {
     init {
-        sdkAbove(Build.VERSION_CODES.P) {
-            HiddenApiBypass.addHiddenApiExemptions("L")
+        if (!BuildConfig.FLAVOR.startsWith("player")) {
+            sdkAbove(Build.VERSION_CODES.P) {
+                HiddenApiBypass.addHiddenApiExemptions("L")
+            }
         }
     }
 
@@ -103,6 +105,20 @@ open class MainApplication : Application(), SharedPreferences.OnSharedPreference
         instance = this
 
         Timber.plant(DebugTree())
+
+        if (BuildConfig.FLAVOR.startsWith("player")) {
+            startKoin {
+                androidContext(this@MainApplication)
+                modules(module {
+                    single { Preferences(androidContext()).App() }
+                    single { Preferences(androidContext()).Var() }
+                })
+            }
+            onSharedPreferenceChanged(prefs.preferences, getString(R.string.key_appearance_theme_mode))
+            prefs.registerOnSharedPreferenceChangeListener(this)
+            super.onCreate()
+            return
+        }
 
         if(BuildConfig.DEBUG) {
             Timber.plant(PlutoTimberTree())
@@ -221,7 +237,8 @@ open class MainApplication : Application(), SharedPreferences.OnSharedPreference
 
     override fun onTerminate() {
         prefs.unregisterOnSharedPreferenceChangeListener(this)
-        unregisterReceiver(receiver)
+        if (!BuildConfig.FLAVOR.startsWith("player"))
+            unregisterReceiver(receiver)
         super.onTerminate()
     }
 

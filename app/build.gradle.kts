@@ -1,11 +1,7 @@
-import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("kotlin-kapt")
-    id("com.google.gms.google-services")
-    id("com.google.firebase.crashlytics")
     id("com.google.devtools.ksp") version AndroidConfig.kspVersion
     id("dev.rikka.tools.refine") version AndroidConfig.rikkaRefineVersion
     id("org.jetbrains.kotlin.plugin.serialization") version "2.1.0"
@@ -52,10 +48,6 @@ android {
         }
         getByName("release") {
             manifestPlaceholders += mapOf("crashlyticsCollectionEnabled" to "true")
-            configure<CrashlyticsExtension> {
-                nativeSymbolUploadEnabled = true
-                mappingFileUploadEnabled = false
-            }
 
             //proguardFiles("proguard-android-optimize.txt", "proguard-rules.pro")
             isMinifyEnabled = false
@@ -65,9 +57,7 @@ android {
         create("preview") {
             initWith(getByName("release"))
             buildConfigField("boolean", "PREVIEW", "true")
-
-            val debugType = getByName("debug")
-            versionNameSuffix = debugType.versionNameSuffix
+            versionNameSuffix = getByName("debug").versionNameSuffix
             matchingFallbacks.add("release")
         }
     }
@@ -80,21 +70,6 @@ android {
             buildConfigField("boolean", "FOSS_ONLY", "true")
             android.defaultConfig.externalNativeBuild.cmake.arguments += "-DNO_CRASHLYTICS=1"
         }
-        create("full") {
-            dimension = "dependencies"
-            buildConfigField("boolean", "FOSS_ONLY", "false")
-        }
-
-        create("rootless") {
-            dimension = "version"
-
-            manifestPlaceholders["label"] = "RootlessJamesDSP"
-            applicationId = "me.timschneeberger.rootlessjamesdsp"
-            AndroidConfig.minSdk = 29
-            minSdk = AndroidConfig.minSdk
-            buildConfigField("boolean", "ROOTLESS", "true")
-            buildConfigField("boolean", "PLUGIN", "false")
-        }
         create("player") {
             dimension = "version"
             manifestPlaceholders["label"] = "JamesDSP Player"
@@ -103,24 +78,7 @@ android {
             buildConfigField("boolean", "ROOTLESS", "true")
             buildConfigField("boolean", "PLUGIN", "false")
         }
-        create("root") {
-            dimension = "version"
 
-            manifestPlaceholders["label"] = "JamesDSP"
-            applicationId = "james.dsp"
-            AndroidConfig.minSdk = 26
-            minSdk = AndroidConfig.minSdk
-            buildConfigField("boolean", "ROOTLESS", "false")
-            buildConfigField("boolean", "PLUGIN", "false")
-        }
-        create("plugin") {
-            dimension = "version"
-
-            AndroidConfig.minSdk = 26
-            minSdk = AndroidConfig.minSdk
-            buildConfigField("boolean", "ROOTLESS", "false")
-            buildConfigField("boolean", "PLUGIN", "true")
-        }
     }
 
     sourceSets {
@@ -171,26 +129,10 @@ android {
     namespace = "me.timschneeberger.rootlessjamesdsp"
 }
 
-// The standalone, F-Droid player does not use Firebase and has no Google services client.
-tasks.configureEach {
-    if (name.startsWith("processPlayerFdroid") && name.endsWith("GoogleServices")) enabled = false
-}
-
 androidComponents {
     onVariants(selector().withBuildType("debug").withFlavor("version" to "player")) {
         it.applicationId.set("com.micsthepick.jamesdspplayer")
     }
-}
-
-// Hooks to upload native symbols to crashlytics automatically
-afterEvaluate {
-    getTasksByName("bundleRootlessFullRelease", false).firstOrNull()?.finalizedBy("uploadCrashlyticsSymbolFileRootlessFullRelease")
-    getTasksByName("bundleRootFullRelease", false).firstOrNull()?.finalizedBy("uploadCrashlyticsSymbolFileRootFullRelease")
-    getTasksByName("assembleRootlessFullRelease", false).firstOrNull()?.finalizedBy("uploadCrashlyticsSymbolFileRootlessFullRelease")
-    getTasksByName("assembleRootFullRelease", false).firstOrNull()?.finalizedBy("uploadCrashlyticsSymbolFileRootFullRelease")
-
-    getTasksByName("assembleRootlessFullPreview", false).firstOrNull()?.finalizedBy("uploadCrashlyticsSymbolFileRootlessFullRelease")
-    getTasksByName("assembleRootFullPreview", false).firstOrNull()?.finalizedBy("uploadCrashlyticsSymbolFileRootFullRelease")
 }
 
 dependencies {
@@ -220,12 +162,6 @@ dependencies {
     implementation("io.insert-koin:koin-android:3.3.3")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-
-    // Firebase
-    "fullImplementation"(platform("com.google.firebase:firebase-bom:33.7.0"))
-    "fullImplementation"("com.google.firebase:firebase-analytics-ktx")
-    "fullImplementation"("com.google.firebase:firebase-crashlytics-ktx")
-    "fullImplementation"("com.google.firebase:firebase-crashlytics-ndk")
 
     // Web API client
     implementation("com.google.code.gson:gson:2.11.0")
@@ -257,9 +193,6 @@ dependencies {
     // Used for backup file access
     implementation("com.github.tachiyomiorg:unifile:17bec43")
 
-    // Root APIs
-    "rootImplementation"("com.github.topjohnwu.libsu:core:5.0.4")
-
     // Hidden APIs
     implementation("dev.rikka.tools.refine:runtime:${AndroidConfig.rikkaRefineVersion}")
     implementation("org.lsposed.hiddenapibypass:hiddenapibypass:4.3")
@@ -269,11 +202,11 @@ dependencies {
     // Debug utilities
     debugImplementation("com.squareup.leakcanary:leakcanary-android:2.10")
     debugImplementation("com.plutolib:pluto:2.0.9")
-    "previewImplementation"("com.plutolib:pluto-no-op:2.0.9")
     releaseImplementation("com.plutolib:pluto-no-op:2.0.9")
+    "previewImplementation"("com.plutolib:pluto-no-op:2.0.9")
     debugImplementation("com.plutolib.plugins:bundle-core:2.0.9")
-    "previewImplementation"("com.plutolib.plugins:bundle-core-no-op:2.0.9")
     releaseImplementation("com.plutolib.plugins:bundle-core-no-op:2.0.9")
+    "previewImplementation"("com.plutolib.plugins:bundle-core-no-op:2.0.9")
 
     // Unit tests
     testImplementation("junit:junit:4.13.2")
