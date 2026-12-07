@@ -220,6 +220,8 @@ class LiveprogEditorActivity : BaseActivity() {
         parser.contents = codeView.text.toString()
         parser.save()
         isDirty = false
+        if (intent.getBooleanExtra(EXTRA_PLAYER_MODE, false))
+            sendLocalBroadcast(Intent(Constants.ACTION_SERVICE_RELOAD_LIVEPROG))
     }
 
     @SuppressLint("SetTextI18n")
@@ -230,6 +232,8 @@ class LiveprogEditorActivity : BaseActivity() {
     @SuppressLint("ApplySharedPref", "CommitPrefEdits")
     private fun run() {
         save()
+
+        if (intent.getBooleanExtra(EXTRA_PLAYER_MODE, false)) return
 
         val path = parser.path
         path ?: return
@@ -459,6 +463,7 @@ class LiveprogEditorActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_TARGET_FILE = "TargetFile"
+        const val EXTRA_PLAYER_MODE = "PlayerMode"
         const val STATE_IS_DIRTY = "IsDirty"
     }
 }

@@ -6,8 +6,6 @@ import me.timschneeberger.rootlessjamesdsp.interop.structure.EelVmVariable
 import me.timschneeberger.rootlessjamesdsp.utils.Constants
 import me.timschneeberger.rootlessjamesdsp.utils.extensions.ContextExtensions.sendLocalBroadcast
 import timber.log.Timber
-import java.util.Timer
-import kotlin.concurrent.schedule
 
 class JamesDspLocalEngine(context: Context, callbacks: JamesDspWrapper.JamesDspCallbacks? = null) : JamesDspBaseEngine(context, callbacks) {
     var handle: JamesDspHandle = JamesDspWrapper.alloc(callbacks ?: DummyCallbacks())
@@ -30,11 +28,11 @@ class JamesDspLocalEngine(context: Context, callbacks: JamesDspWrapper.JamesDspC
         val oldHandle = handle
         handle = 0
 
-        // Make sure ongoing async calls to native have enough time to finish
-        Timer().schedule(100) {
-            JamesDspWrapper.free(oldHandle)
-            Timber.d("Handle $oldHandle has been freed")
-        }
+        // Free synchronously: the JNI env stored by the wrapper must be used on the
+        // thread that created it, and native calls (processing/Liveprog) are already
+        // finished at close time. Deferring to a Timer thread would use a stale env.
+        JamesDspWrapper.free(oldHandle)
+        Timber.d("Handle $oldHandle has been freed")
     }
 
     // Processing

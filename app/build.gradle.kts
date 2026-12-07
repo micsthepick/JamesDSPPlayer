@@ -95,6 +95,14 @@ android {
             buildConfigField("boolean", "ROOTLESS", "true")
             buildConfigField("boolean", "PLUGIN", "false")
         }
+        create("player") {
+            dimension = "version"
+            manifestPlaceholders["label"] = "JamesDSP Player"
+            applicationId = "com.micsthepick.jamesdspplayer"
+            minSdk = 29
+            buildConfigField("boolean", "ROOTLESS", "true")
+            buildConfigField("boolean", "PLUGIN", "false")
+        }
         create("root") {
             dimension = "version"
 
@@ -119,6 +127,7 @@ android {
     sourceSets {
         // Use different app icon for non-release builds
         getByName("debug").res.srcDirs("src/debug/res")
+        getByName("player").java.srcDir("src/rootless/java")
     }
 
     // Export multiple CPU architecture split apks
@@ -161,6 +170,17 @@ android {
         }
     }
     namespace = "me.timschneeberger.rootlessjamesdsp"
+}
+
+// The standalone, F-Droid player does not use Firebase and has no Google services client.
+tasks.configureEach {
+    if (name.startsWith("processPlayerFdroid") && name.endsWith("GoogleServices")) enabled = false
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug").withFlavor("version" to "player")) {
+        it.applicationId.set("com.micsthepick.jamesdspplayer")
+    }
 }
 
 // Hooks to upload native symbols to crashlytics automatically

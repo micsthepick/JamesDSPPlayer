@@ -56,7 +56,7 @@ abstract class JamesDspBaseEngine(val context: Context, val callbacks: JamesDspW
         })
     }
 
-    private suspend fun syncWithPreferencesAsync(forceUpdateNamespaces: Array<String>? = null) {
+    internal suspend fun syncWithPreferencesAsync(forceUpdateNamespaces: Array<String>? = null) {
         Timber.d("Synchronizing with preferences... (forced: %s)", forceUpdateNamespaces?.joinToString(";") { it })
 
         syncMutex.withLock {

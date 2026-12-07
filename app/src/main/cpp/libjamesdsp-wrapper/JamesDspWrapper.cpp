@@ -15,6 +15,34 @@ extern "C" {
 #include <jdsp_header.h>
 }
 
+// libjamesdsp keeps process-global memory (NSEEL coefficients, benchmark state).
+// Allocate/free it only on the first/last live wrapper so multiple engines
+// (e.g. the player creating an engine per track) don't clobber each other.
+static int g_globalMemoryRefCount = 0;
+static pthread_mutex_t g_globalMemoryMutex = PTHREAD_MUTEX_INITIALIZER;
+
+static void retainGlobalMemory()
+{
+    pthread_mutex_lock(&g_globalMemoryMutex);
+    if (g_globalMemoryRefCount == 0)
+        JamesDSPGlobalMemoryAllocation();
+    g_globalMemoryRefCount++;
+    pthread_mutex_unlock(&g_globalMemoryMutex);
+}
+
+static void releaseGlobalMemory()
+{
+    bool last = false;
+    pthread_mutex_lock(&g_globalMemoryMutex);
+    if (g_globalMemoryRefCount > 0)
+        g_globalMemoryRefCount--;
+    if (g_globalMemoryRefCount == 0)
+        last = true;
+    pthread_mutex_unlock(&g_globalMemoryMutex);
+    if (last)
+        JamesDSPGlobalMemoryDeallocation();
+}
+
 // C interop
 inline JamesDSPLib* cast(void* raw){
     if(raw == nullptr)
@@ -125,7 +153,7 @@ Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspWrapper_alloc(JNIEnv *e
         return 1;
     }
 
-    JamesDSPGlobalMemoryAllocation();
+    retainGlobalMemory();
     JamesDSPInit(_dsp, 128, 48000);
 
     if(!JamesDSPGetMutexStatus(_dsp))
@@ -133,7 +161,7 @@ Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspWrapper_alloc(JNIEnv *e
         LOGE("JamesDspWrapper::ctor: JamesDSPGetMutexStatus returned false. "
                     "Cannot run safely in multi-threaded environment.");
         JamesDSPFree(_dsp);
-        JamesDSPGlobalMemoryDeallocation();
+        releaseGlobalMemory();
         delete self;
         return 2;
     }
@@ -157,7 +185,7 @@ Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspWrapper_free(JNIEnv *en
     free(dsp);
     wrapper->dsp = nullptr;
 
-    JamesDSPGlobalMemoryDeallocation();
+    releaseGlobalMemory();
 
     env->DeleteGlobalRef(wrapper->callbackInterface);
     delete wrapper;
@@ -631,7 +659,7 @@ Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspWrapper_setLiveprog(JNI
         LOGW("JamesDspWrapper::setLiveprog: %s", checkErrorCode(ret));
     }
 
-    jstring errorStringJni = env->NewStringUTF(errorString);
+    jstring errorStringJni = errorString ? env->NewStringUTF(errorString) : nullptr;
     env->CallVoidMethod(wrapper->callbackInterface, wrapper->callbackOnLiveprogResult, ret, id, errorStringJni);
     env->DeleteLocalRef(errorStringJni);
 

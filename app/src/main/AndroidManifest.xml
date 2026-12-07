@@ -43,6 +43,12 @@
             android:value="${crashlyticsCollectionEnabled}" />
 
         <!-- Activities -->
+        <activity android:name=".activity.LocalPlayerActivity" android:exported="true" android:label="JamesDSP Player">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".activity.MainActivity"
             android:exported="true"

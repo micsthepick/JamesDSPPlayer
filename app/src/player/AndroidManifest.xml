@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:icon="@mipmap/ic_player_launcher" android:roundIcon="@mipmap/ic_player_launcher"
+        tools:replace="android:icon">
+        <activity android:name=".activity.MainActivity" tools:node="remove" />
+        <activity android:name=".activity.LocalPlayerActivity" android:icon="@mipmap/ic_player_launcher" />
+    </application>
+</manifest>
